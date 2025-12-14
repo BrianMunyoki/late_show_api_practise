@@ -1,3 +1,4 @@
+from sqlalchemy.orm import validates
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy_serializer import SerializerMixin
 from sqlalchemy.ext.associationproxy import association_proxy
@@ -31,3 +32,13 @@ class Appearance_model(db.Model,SerializerMixin):
     episode=db.relationship("Episode_model", back_populates="appearances")
     guest=db.relationship("Guest_model", back_populates="appearances")
     serialize_rules=("-guest.appearances","-episode.appearances")
+
+    @validates("rating")
+    def validate_rating(self,key,value):
+        if value is None:
+            raise ValueError('rating is required')
+        if not isinstance(value,int):
+            raise ValueError("rating must be an integer")
+        if value <1 or value > 5:
+            raise ValueError("Rating must be between 1 and 5")
+        return value
